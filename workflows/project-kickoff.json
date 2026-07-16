@@ -1,0 +1,302 @@
+{
+  "updatedAt": "2026-07-16T16:18:58.150Z",
+  "createdAt": "2026-07-16T15:39:29.583Z",
+  "id": "sbj6Gzx0B97NlXyW",
+  "name": "Vera Lane Studio — Project Kickoff",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "deal-won",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "94a6d09e-f649-48a7-a238-f778c97935c1",
+      "name": "Deal Won Webhook",
+      "webhookId": "ad3ef202-8eec-43c1-b0f4-8dbfa69841de"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0205fd15-e3e0-411d-bc38-4b034f6d5104",
+              "name": "deal_id",
+              "value": "={{ $json.body.deal_id }}",
+              "type": "string"
+            },
+            {
+              "id": "bcb6c1b4-5085-45e7-9850-2aab74e0087f",
+              "name": "project_name",
+              "value": "={{ $json.body.project_name }}",
+              "type": "string"
+            },
+            {
+              "id": "2ea938ec-53f8-4070-a2ca-c4721f7c01ba",
+              "name": "client_name",
+              "value": "={{ $json.body.client_name }}",
+              "type": "string"
+            },
+            {
+              "id": "9661da19-2d85-4bdf-bbdd-35702ae1574a",
+              "name": "venue_type",
+              "value": "={{ $json.body.venue_type }}",
+              "type": "string"
+            },
+            {
+              "id": "3049eb60-f741-4070-a5ef-4f28625c9997",
+              "name": "location",
+              "value": "={{ $json.body.location }}",
+              "type": "string"
+            },
+            {
+              "id": "12347587-2e3b-49f9-bc76-f98f9f3b92eb",
+              "name": "budget_band",
+              "value": "={{ $json.body.budget_band }}",
+              "type": "string"
+            },
+            {
+              "id": "bf3ac531-f3d8-46ea-b603-4d2cb65df39f",
+              "name": "discovery_notes",
+              "value": "={{ $json.body.discovery_notes }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "74b17d7d-5b29-46c7-b4c3-816adb9f46df",
+      "name": "Normalize Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: \"claude-haiku-4-5\",\n  max_tokens: 1000,\n  system: \"You are a project kickoff assistant for Vera Lane Studio, a boutique hospitality and retail design studio in Sydney. When a project is won, you turn raw discovery-call notes into a structured kickoff brief for the design team. Return ONLY valid JSON in this exact shape: {\\\"summary\\\": \\\"2-3 sentence plain-English project summary\\\", \\\"objectives\\\": [\\\"what the client wants this venue to achieve\\\"], \\\"scope_highlights\\\": [\\\"key design or build scope points\\\"], \\\"timeline_notes\\\": \\\"any dates or sequencing mentioned, or empty string\\\", \\\"stakeholders\\\": [\\\"Name — role\\\"], \\\"open_questions\\\": [\\\"specific missing info the team must chase before design starts\\\"], \\\"brief_quality\\\": \\\"Complete or Needs Review\\\"}. Rules: Base every field ONLY on what the notes actually say — never invent budget, dates, names, or scope. brief_quality reflects ONLY whether the notes were detailed enough for the design team to start work — NOT whether every question is answered. Open questions are normal and expected even in a Complete brief. Set brief_quality to \\\"Complete\\\" when the notes give a clear picture of the venue, client intent, budget, and scope, even if a few follow-ups remain. Set brief_quality to \\\"Needs Review\\\" ONLY when the notes are genuinely too sparse to draft a meaningful brief — for example a short intro call with no real substance. Return JSON only — no preamble, no markdown fences.\",\n  messages: [{\n    role: \"user\",\n    content: \"Project: \" + $json.project_name + \" (\" + $json.venue_type + \", \" + $json.location + \")\\nClient: \" + $json.client_name + \"\\n\\nDiscovery notes:\\n\" + $json.discovery_notes\n  }]\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "268aabee-fba5-4484-9a9a-27708c3d571e",
+      "name": "Claude Brief Drafter",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LKPHYsGvLSkA8S4D",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.item.json;\nlet textBlock = raw?.content?.[0]?.text || '{}';\n\nconst fenceMatch = textBlock.match(/```(?:json)?\\s*([\\s\\S]*?)\\s*```/);\nif (fenceMatch) textBlock = fenceMatch[1];\nconst jsonMatch = textBlock.match(/\\{[\\s\\S]*\\}/);\nif (jsonMatch) textBlock = jsonMatch[0];\n\nlet brief = {};\ntry {\n  brief = JSON.parse(textBlock);\n} catch (e) {\n  brief = {\n    summary: 'Automated brief generation failed — team to draft manually.',\n    objectives: [], scope_highlights: [], timeline_notes: '',\n    stakeholders: [], open_questions: ['Brief parse failed; draft by hand.'],\n    brief_quality: 'Needs Review'\n  };\n}\n\nconst ALLOWED = ['Complete', 'Needs Review'];\nlet quality = String(brief.brief_quality || '').trim();\nif (!ALLOWED.includes(quality)) quality = 'Needs Review';\n\nconst deal = $('Normalize Fields').item.json;\n\nconst bullets = (arr) => Array.isArray(arr) && arr.length\n  ? arr.map(x => '• ' + x).join('\\n') : '• (none captured)';\n\n// Split the brief into two blocks — Notion caps a paragraph at 2000 chars.\n// .slice(0, 1900) is a hard safety net so a long brief can never error.\nconst brief_top = (\n`SUMMARY\n${brief.summary || '(none)'}\n\nOBJECTIVES\n${bullets(brief.objectives)}\n\nSCOPE HIGHLIGHTS\n${bullets(brief.scope_highlights)}`\n).slice(0, 1900);\n\nconst brief_bottom = (\n`TIMELINE\n${brief.timeline_notes || '(none noted)'}\n\nSTAKEHOLDERS\n${bullets(brief.stakeholders)}\n\nOPEN QUESTIONS\n${bullets(brief.open_questions)}`\n).slice(0, 1900);\n\nreturn {\n  json: {\n    project_name: deal.project_name,\n    client_name: deal.client_name,\n    venue_type: deal.venue_type,\n    location: deal.location,\n    budget_band: deal.budget_band,\n    brief_quality: quality,\n    deal_won_date: new Date().toISOString().slice(0, 10),\n    brief_top,\n    brief_bottom\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "80d12703-0637-4ab1-815a-2d8cb4f5cb54",
+      "name": "Defensive Parser"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "39f05c36-f437-80e1-9dfe-dd461c7c3d1c",
+          "mode": "list",
+          "cachedResultName": "Projects",
+          "cachedResultUrl": "https://app.notion.com/p/39f05c36f43780e19dfedd461c7c3d1c"
+        },
+        "title": "={{ $json.project_name }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Client Name|rich_text",
+              "textContent": "={{ $json.client_name }}"
+            },
+            {
+              "key": "Venue Type|select",
+              "selectValue": "={{ $json.venue_type }}"
+            },
+            {
+              "key": "Location|rich_text",
+              "textContent": "={{ $json.location }}"
+            },
+            {
+              "key": "Budget Band|select",
+              "selectValue": "={{ $json.budget_band }}"
+            },
+            {
+              "key": "Status|select",
+              "selectValue": "={{ \"Kickoff\" }}"
+            },
+            {
+              "key": "Brief Quality|select",
+              "selectValue": "={{ $json.brief_quality }}"
+            },
+            {
+              "key": "Deal Won Date|date",
+              "date": "={{ $json.deal_won_date }}"
+            }
+          ]
+        },
+        "blockUi": {
+          "blockValues": [
+            {
+              "textContent": "={{ $json.brief_top }}"
+            },
+            {
+              "textContent": "={{ $json.brief_bottom }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "9993e385-0d97-40a0-ad5e-5da359d975ea",
+      "name": "Create a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "jhFjDJhqLOmangwQ",
+          "name": "Vera Lane Studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Test Script\ncd ~/Desktop/studio-ops\nchmod +x 04-test-runner.sh\n./04-test-runner.sh",
+        "height": 112,
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -224,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "97b02122-f9b3-4c47-97b2-cbcce259b600",
+      "name": "Sticky Note"
+    }
+  ],
+  "connections": {
+    "Deal Won Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Fields": {
+      "main": [
+        [
+          {
+            "node": "Claude Brief Drafter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Brief Drafter": {
+      "main": [
+        [
+          {
+            "node": "Defensive Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Defensive Parser": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "nodeGroups": [],
+  "activeVersionId": "4b0a9641-0b8d-48c9-bc4f-56592355a22c",
+  "versionCounter": 87,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-07-16T15:39:29.587Z",
+      "createdAt": "2026-07-16T15:39:29.587Z",
+      "role": "workflow:owner",
+      "workflowId": "sbj6Gzx0B97NlXyW",
+      "projectId": "wsQCkl189UN23fqB",
+      "project": {
+        "updatedAt": "2026-06-04T11:37:57.770Z",
+        "createdAt": "2026-05-10T07:21:24.984Z",
+        "id": "wsQCkl189UN23fqB",
+        "name": "Ralph Javen Beso <rjbeso@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "699086ff-15f7-483a-8b7a-e50801cdd5fd"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "deals": [
+    {
+      "deal_id": "d01",
+      "project_name": "Fable Wine Bar — Surry Hills",
+      "client_name": "Priya & Tom Nguyen",
+      "venue_type": "Wine Bar",
+      "location": "Surry Hills",
+      "budget_band": "$150k-$400k",
+      "expected_brief_quality": "Complete",
+      "discovery_notes": "Discovery call 40 min with both owners, Priya and Tom. They're first-time hospitality operators, both ex-finance, opening a 45-seat natural wine bar on Crown St in the old bookshop tenancy (approx 90sqm, plus a 20sqm courtyard out back they want to use year-round). Vibe reference: Frenchie in Melbourne meets a Copenhagen wine bar — warm, low-lit, textured, 'nothing precious'. Budget is firm at $280k all-in including FF&E; they've been clear they'll cut scope before they blow budget. Hard opening date: 1 March next year, tied to their lease-free period ending. Key constraints: existing tenancy has a heritage shopfront that can't be altered (council), and the kitchen is tiny — they only do small plates, no full kitchen, so we can reclaim back-of-house space for wine storage. Priya is the decision-maker on aesthetics, Tom on money and timeline. They want a feature wine wall as the hero. Open item: they haven't confirmed whether they're keeping the existing bathrooms or relocating — waiting on a plumber's assessment next week. Also need to know their liquor licence type as it affects the courtyard. Sarah from our side is lead designer."
+    },
+    {
+      "deal_id": "d02",
+      "project_name": "Ovenbird Café — Marrickville",
+      "client_name": "Dan Okafor",
+      "venue_type": "Cafe",
+      "location": "Marrickville",
+      "budget_band": "Under $150k",
+      "expected_brief_quality": "Complete",
+      "discovery_notes": "Dan runs two existing cafés and this is his third, so he knows what he wants and moves fast. Site is a 55sqm corner tenancy on Illawarra Rd, currently a shuttered dry cleaner — will need full strip-out. Budget around $120k, some flex but not much. All-day café, brunch-focused, 30 seats plus a takeaway window he's keen on for the corner. Aesthetic: he liked our Ovenbird #2 fitout, wants 'the same DNA but not a copy' — warm timber, exposed brick if it's there under the render, plants. Timeline is soft, aiming for winter but no hard date. Dan makes all decisions himself, fast. Main unknown is the grease trap / exhaust situation for the kitchen — the dry cleaner had different services, so we'll need a plumber and possibly a DA for the exhaust. He's comfortable with us managing the council side. Lead designer TBC on our end."
+    },
+    {
+      "deal_id": "d03",
+      "project_name": "New restaurant — Bondi",
+      "client_name": "referral via James",
+      "venue_type": "Restaurant",
+      "location": "Bondi",
+      "budget_band": "Over $1M",
+      "expected_brief_quality": "Needs Review",
+      "discovery_notes": "Quick intro call, 10 min, client had to jump. Restaurant in Bondi, sounds high-end, big budget. Wants to move fast. Will send through the site details and their deck later this week. Seemed keen. Follow up."
+    }
+  ]
+}
