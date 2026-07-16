@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-07-16T16:18:58.150Z",
+  "updatedAt": "2026-07-16T16:36:52.394Z",
   "createdAt": "2026-07-16T15:39:29.583Z",
   "id": "sbj6Gzx0B97NlXyW",
   "name": "Vera Lane Studio — Project Kickoff",
@@ -133,6 +133,69 @@
     },
     {
       "parameters": {
+        "content": "Test Script\ncd ~/Desktop/studio-ops && ./04-test-runner.sh",
+        "height": 96,
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -224,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "97b02122-f9b3-4c47-97b2-cbcce259b600",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: \"claude-haiku-4-5\",\n  max_tokens: 600,\n  system: \"You are a project kickoff assistant for Vera Lane Studio, a boutique hospitality and retail design studio in Sydney. When a project is won, you draft the agenda for the internal design-team kickoff meeting, based on the discovery notes. Return ONLY valid JSON in this exact shape: {\\\"agenda_items\\\": [\\\"Agenda item — its purpose in one short phrase\\\"], \\\"suggested_attendees\\\": [\\\"role or named person\\\"], \\\"estimated_duration\\\": \\\"e.g. 60 min\\\"}. Base the agenda on what the notes actually contain — reference the specific client, venue, constraints, and open questions. Cover reviewing the client vision and references, confirming budget and scope boundaries, site or heritage constraints, roles and responsibilities, timeline and key dates, and the specific open questions to resolve before design starts. Keep it to 5-8 focused items. Return JSON only — no preamble, no markdown fences.\",\n  messages: [{\n    role: \"user\",\n    content: \"Project: \" + $('Normalize Fields').item.json.project_name + \" (\" + $('Normalize Fields').item.json.venue_type + \", \" + $('Normalize Fields').item.json.location + \")\\nClient: \" + $('Normalize Fields').item.json.client_name + \"\\nBudget: \" + $('Normalize Fields').item.json.budget_band + \"\\n\\nDiscovery notes:\\n\" + $('Normalize Fields').item.json.discovery_notes\n  }]\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        896,
+        0
+      ],
+      "id": "3d46404d-d68f-4291-a6cc-a48fe8d9102e",
+      "name": "Claude Agenda Drafter",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LKPHYsGvLSkA8S4D",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.item.json;\nlet textBlock = raw?.content?.[0]?.text || '{}';\nconst fenceMatch = textBlock.match(/```(?:json)?\\s*([\\s\\S]*?)\\s*```/);\nif (fenceMatch) textBlock = fenceMatch[1];\nconst jsonMatch = textBlock.match(/\\{[\\s\\S]*\\}/);\nif (jsonMatch) textBlock = jsonMatch[0];\n\nlet agenda = {};\ntry {\n  agenda = JSON.parse(textBlock);\n} catch (e) {\n  agenda = { agenda_items: ['Agenda generation failed — draft manually.'], suggested_attendees: [], estimated_duration: '' };\n}\n\nconst bullets = (arr) => Array.isArray(arr) && arr.length\n  ? arr.map(x => '• ' + x).join('\\n') : '• (none captured)';\n\nconst agenda_block = (\n`KICKOFF AGENDA  (${agenda.estimated_duration || 'duration TBC'})\n${bullets(agenda.agenda_items)}\n\nSUGGESTED ATTENDEES\n${bullets(agenda.suggested_attendees)}`\n).slice(0, 1900);\n\n// Reach back to the brief parser for everything Notion needs, then add the agenda\nconst brief = $('Defensive Parser').item.json;\n\nreturn { json: { ...brief, agenda_block } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "3aa9783b-66a9-4896-9227-b7f7e0081bb3",
+      "name": "Agenda Parser"
+    },
+    {
+      "parameters": {
         "resource": "databasePage",
         "databaseId": {
           "__rl": true,
@@ -181,6 +244,9 @@
             },
             {
               "textContent": "={{ $json.brief_bottom }}"
+            },
+            {
+              "textContent": "={{ $json.agenda_block }}"
             }
           ]
         },
@@ -189,32 +255,17 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 2.2,
       "position": [
-        896,
+        1344,
         0
       ],
       "id": "9993e385-0d97-40a0-ad5e-5da359d975ea",
-      "name": "Create a database page",
+      "name": "Notion — Create Project",
       "credentials": {
         "notionApi": {
           "id": "jhFjDJhqLOmangwQ",
           "name": "Vera Lane Studio"
         }
       }
-    },
-    {
-      "parameters": {
-        "content": "Test Script\ncd ~/Desktop/studio-ops\nchmod +x 04-test-runner.sh\n./04-test-runner.sh",
-        "height": 112,
-        "width": 256
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        -224,
-        -272
-      ],
-      "typeVersion": 1,
-      "id": "97b02122-f9b3-4c47-97b2-cbcce259b600",
-      "name": "Sticky Note"
     }
   ],
   "connections": {
@@ -255,7 +306,29 @@
       "main": [
         [
           {
-            "node": "Create a database page",
+            "node": "Claude Agenda Drafter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Agenda Drafter": {
+      "main": [
+        [
+          {
+            "node": "Agenda Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agenda Parser": {
+      "main": [
+        [
+          {
+            "node": "Notion — Create Project",
             "type": "main",
             "index": 0
           }
@@ -270,8 +343,8 @@
   },
   "staticData": null,
   "nodeGroups": [],
-  "activeVersionId": "4b0a9641-0b8d-48c9-bc4f-56592355a22c",
-  "versionCounter": 87,
+  "activeVersionId": "7abdfc64-342e-4c09-b0d1-fbc4007a77b9",
+  "versionCounter": 114,
   "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
@@ -296,7 +369,7 @@
     }
   ],
   "versionMetadata": {
-    "name": null,
-    "description": null
+    "name": "Version 0.2",
+    "description": ""
   }
 }
