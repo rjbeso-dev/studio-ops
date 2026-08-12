@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test runner for Vera Lane Studio — Project Kickoff
+# Test runner for AI Project Kickoff Automation
 #
 # POSTs each synthetic deal from 02-synthetic-deals.json to the n8n
 # production webhook in sequence, with a 2-second delay between requests.

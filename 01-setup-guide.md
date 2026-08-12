@@ -8,11 +8,11 @@ Workflow 1 (this build): **Project Kickoff** — when a deal is marked Won, turn
 
 ## The persona
 
-**Vera Lane Studio** — an eight-person boutique hospitality & retail design studio in Sydney. They design cafés, restaurants, wine bars, and retail fitouts across the eastern suburbs and inner west. Principal: **Elena Ruiz**.
+**The design studio** — an eight-person boutique hospitality and retail design studio in Sydney. They design cafés, restaurants, wine bars, and retail fitouts across the eastern suburbs and inner west, led by a principal and a small team.
 
 **The pain:** every time they win a project, kickoff is manual. Someone reads the discovery-call notes, sets up the project workspace, and writes a kickoff brief. It's slow, inconsistent, and the brief's quality depends entirely on who happened to write it — and on how good the discovery notes were.
 
-**The system:** the moment a deal turns Won, Claude drafts the kickoff brief from the discovery notes, a Notion project workspace is created, and the brief lands there for Elena to review. Thin notes get flagged, not invented around.
+**The system:** the moment a deal turns Won, Claude drafts the kickoff brief from the discovery notes, a Notion project workspace is created, and the brief lands there for the principal to review. Thin notes get flagged, not invented around.
 
 ---
 

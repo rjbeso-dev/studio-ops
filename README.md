@@ -1,4 +1,4 @@
-# Vera Lane Studio — Project Kickoff
+# AI Project Kickoff Automation
 
 An AI project-kickoff pipeline for a boutique hospitality design studio, built on **n8n + Claude + Notion** — the same defensive-design rigour as [Briarworks Operator OS](https://github.com/rjbeso-dev/operator-os), pointed at hospitality operations.
 
@@ -42,7 +42,7 @@ Tested against three synthetic deals of decreasing note quality; the sparse one 
 
 | File | What it is |
 |---|---|
-| `01-setup-guide.md` | Persona (Vera Lane Studio) + Notion schema |
+| `01-setup-guide.md` | Persona (a boutique design studio) + Notion schema |
 | `02-synthetic-deals.json` | 3 test deals — rich, solid, and deliberately thin |
 | `03-workflow-build-guide.md` | Node-by-node build guide |
 | `04-test-runner.sh` | Posts the deals to the webhook in sequence |
